@@ -1,0 +1,16 @@
+# PERD's build and Store settings for this workflow.
+# Guide: https://perd.app/docs/workflows/publishing/#compute-class-perdtoml
+
+[compute]
+# small is 2 vCPU and 8 GiB. The default networks have 19,653 and 585 weights
+# and train on one core, so a GPU would sit idle. Measured on two laptop cores,
+# a training takes about 72 s, the default search 11 minutes for the TCN and 21
+# for the LSTM, and the worker peaks under 400 MB.
+class = "small"
+
+[workflow]
+summary = "One-day-ahead oil rate forecasting for a single well with a TCN and LSTM ensemble, a genetic algorithm for the hyperparameters and a naive benchmark on held-out days."
+tags = ["production", "forecast", "lstm", "tcn", "genetic-algorithm", "volve", "deep-learning"]
+category = "Reservoir"
+license = "MIT"
+homepage = "https://github.com/Mechtanium/perd-ga-tcn-lstm"

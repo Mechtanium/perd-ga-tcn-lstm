@@ -1,13 +1,8 @@
-keras==2.12.0
-matplotlib==3.7.1
-matplotlib-inline==0.1.6
-missingno==0.5.2
-numpy==1.23.5
-pandas==2.0.0
-scikit-learn==1.2.2
-scipy==1.10.1
-seaborn==0.12.2
-sklearn==0.0.post1
-statsmodels==0.13.5
-tensorflow==2.12.0
-
+# The workflow's own Python dependencies. The build installs perd-worker
+# itself, so it is not listed here. The original notebooks need the
+# TensorFlow set in modeling/requirements.txt, for Python 3.10.
+#
+# CPU-only torch wheels keep the image near 1 GB instead of 7 GB.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.10.0
+numpy==2.4.1
