@@ -16,9 +16,10 @@ import threading
 from dataclasses import asdict
 from typing import Any, AsyncIterator, Iterator
 
-from perd_worker import WorkflowStreamOutput, workflow
+from perd_worker import WorkflowData, WorkflowStreamOutput, workflow
 
 import gatcnlstm as g
+from user_files import table_of
 
 
 def _check(name: str, value: float, low: float, high: float) -> None:
@@ -113,6 +114,7 @@ async def train(
     learning_rate: float = 0.0001,
     seed: int = 1234,
     upstream_protocol: bool = False,
+    data: WorkflowData = None,
 ) -> WorkflowStreamOutput[str, int, float, float, float, float, float, str, str]:
     """Train the TCN and LSTM ensemble on one well and score its one-day-ahead oil forecasts.
 
@@ -129,7 +131,10 @@ async def train(
     - ``("fitted", best epoch, stopping loss, 0, 0, 0, 0, network, "")``
     - ``("score", rank, RMSE, MAE, wMAPE, R2, ensemble weight, model, "")``
     - ``("day", day, actual, ensemble, LSTM, TCN, naive, split, date)``
+
+    ``data`` is a file with the same columns from PERD's file manager and takes the place of ``table``.
     """
+    table = await asyncio.to_thread(table_of, table, data)
     _check("epochs", epochs, 1, 2000)
     _check("patience", patience, 1, 2000)
     _check("learning_rate", learning_rate, 1e-6, 0.1)
@@ -156,6 +161,7 @@ async def search(
     crossover_rate: float = 0.9,
     mutation_rate: float = 0.1,
     seed: int = 1234,
+    data: WorkflowData = None,
 ) -> WorkflowStreamOutput[int, int, float, float, str, str]:
     """Search the hyperparameters of one network with the genetic algorithm.
 
@@ -163,7 +169,10 @@ async def search(
     ``train``. Candidates are ranked by their validation loss, and the test
     days stay unseen. The answers are ``(candidate, generation, loss, best
     loss, settings, best settings)``, with the settings as JSON text.
+
+    ``data`` is a file with the same columns from PERD's file manager and takes the place of ``table``.
     """
+    table = await asyncio.to_thread(table_of, table, data)
     if network not in g.BOUNDS:
         raise ValueError(f"network must be 'tcn' or 'lstm', not {network!r}.")
     _check("population", population, 2, 100)

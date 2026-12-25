@@ -17,7 +17,7 @@ The page runs both operations, charts their answers, copies the best hyperparame
 
 ## Input data
 
-The workflow opens with the bundled history of Volve well 15/9-F-14, from January 2010 to March 2015. Other wells need a CSV file with one row per day, in date order, with at least 120 days.
+The workflow opens with the bundled history of Volve well 15/9-F-14, from January 2010 to March 2015. Other wells need a table with one row per day, in date order, with at least 120 days.
 
 | Column | Content |
 | --- | --- |
@@ -26,6 +26,10 @@ The workflow opens with the bundled history of Volve well 15/9-F-14, from Januar
 | `AVG_CHOKE_SIZE_P` | Choke opening, in percent |
 | `BORE_GAS_VOL` | Gas volume, in standard cubic feet |
 | `BORE_OIL_VOL` | Oil volume, in barrels |
+
+## A file of your own
+
+On the page, choose **My file** and press **Daily history**. The button offers the JSON files of PERD's file manager, and the operations read the chosen one themselves. A file is a list of records with the names of the columns above, such as `[{"DATEPRD": "2010-01-31", "ON_STREAM_HRS": 24, "AVG_CHOKE_SIZE_P": 41.5, "BORE_GAS_VOL": 812000, "BORE_OIL_VOL": 5120}, ...]`. `python tools/to_json.py table.csv` turns a CSV file into one. In a call from Python, pass a connected file as `data`, or CSV text as `table`.
 
 ## Accuracy on the bundled well
 

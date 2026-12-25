@@ -12,6 +12,7 @@ import json
 import perdlit as pl
 
 import gatcnlstm as g
+from user_files import read_once
 from workflow import search, train
 
 state = pl.session_state
@@ -59,20 +60,16 @@ def forecast_csv(run: pl.Run) -> bytes:
 
 
 # --------------------------------------------------------------------- sidebar
-table, history, problem = "", None, None
+data, history, problem = None, None, None
 with pl.sidebar:
     pl.header("Well history")
-    source = pl.radio("Source", ["Volve 15/9-F-14", "Upload CSV"], key="source")
-    if source == "Upload CSV":
-        uploaded = pl.file_uploader(
-            "Daily history", type=["csv"], key="upload", help=f"Columns {', '.join(g.COLUMNS)}, one row per day."
+    source = pl.radio("Source", ["Volve 15/9-F-14", "My file"], key="source")
+    if source == "My file":
+        data = pl.get_data(
+            "Daily history", type="json", key="data", help=f"A list of records with the fields {', '.join(g.COLUMNS)}, one per day. tools/to_json.py in the workflow's repository makes one from a CSV file."
         )
-        if uploaded is not None:
-            table = uploaded.read().decode("utf-8", errors="replace")
-            try:
-                history = g.read_history(table)
-            except ValueError as error:
-                problem = str(error)
+        if data is not None:
+            history, problem = read_once(pl.session_state, data, g.read_history)
     else:
         history = g.sample_history()
 
@@ -104,7 +101,7 @@ pl.markdown(
 if problem:
     pl.markdown(f"**The file cannot be used.** {problem}")
 elif history is None:
-    pl.caption("Upload a CSV file in the sidebar to begin.")
+    pl.caption("Choose a file with Daily history in the sidebar to begin.")
 
 forecast_tab, search_tab, data_tab = pl.tabs(["Forecast", "Hyperparameter search", "Data"], key="tabs")
 
@@ -113,7 +110,7 @@ with forecast_tab:
         "Train and forecast",
         callable=train,
         kwargs={
-            "table": table,
+            **({} if data is None else {"data": data}),
             **lstm,
             **tcn,
             "epochs": epochs,
@@ -211,7 +208,7 @@ with search_tab:
         callable=search,
         kwargs={
             "network": network,
-            "table": table,
+            **({} if data is None else {"data": data}),
             "population": population,
             "generations": generations,
             "epochs": search_epochs,
@@ -259,5 +256,5 @@ with data_tab:
             pl.line_chart(
                 [(i, float(values[i])) for i in shown], labels=["Day", unit], height=170, key=f"data_{title}"
             )
-    if source != "Upload CSV":
+    if source != "My file":
         pl.caption("Volve data credited to Equinor and the former Volve licence partners, under Equinor's terms for the data set.")
